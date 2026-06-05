@@ -1,0 +1,102 @@
+{% extends "banking/base.html" %}
+
+{% block title %}BANKA — Opérations Bancaires{% endblock %}
+
+{% block content %}
+<!-- ═══ Page Header ════════════════════════════════════════════ -->
+<div class="page-header fade-up">
+    <h1 class="page-title">
+        <i class="bi bi-cash-stack text-gradient"></i>
+        Opérations Bancaires
+    </h1>
+    <p class="page-subtitle">Effectuer un dépôt ou un retrait sur un compte client</p>
+</div>
+
+<div class="row g-4">
+    <!-- ═══ Operation Form ════════════════════════════════════ -->
+    <div class="col-lg-5">
+        <div class="glass p-4 fade-up">
+            <h5 class="section-title">
+                <i class="bi bi-plus-circle-fill"></i> Nouvelle Opération
+            </h5>
+
+            <form method="post" action="{% url 'banking:operation' %}" id="operationForm" novalidate>
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label for="id_compte" class="form-label">Compte</label>
+                    {{ form.compte }}
+                    {% if form.compte.errors %}
+                    <div class="text-rose small mt-1">{{ form.compte.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label for="id_type_operation" class="form-label">Type d'opération</label>
+                    {{ form.type_operation }}
+                    {% if form.type_operation.errors %}
+                    <div class="text-rose small mt-1">{{ form.type_operation.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-4">
+                    <label for="id_montant" class="form-label">Montant (MAD)</label>
+                    {{ form.montant }}
+                    {% if form.montant.errors %}
+                    <div class="text-rose small mt-1">{{ form.montant.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="btn btn-banka w-100">
+                    <i class="bi bi-check2-circle"></i> Valider l'opération
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ═══ Recent Operations ═════════════════════════════════ -->
+    <div class="col-lg-7">
+        <div class="glass p-4 fade-up" style="animation-delay:.1s;">
+            <h5 class="section-title">
+                <i class="bi bi-clock-history"></i> Opérations Récentes
+            </h5>
+            {% if recent %}
+            <div class="table-responsive">
+                <table class="table table-banka">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Compte</th>
+                            <th>Type</th>
+                            <th class="text-end">Montant</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in recent %}
+                        <tr>
+                            <td>{{ t.date|date:"d/m/Y H:i" }}</td>
+                            <td><code>{{ t.compte.numeroCompte }}</code></td>
+                            <td>
+                                <span class="badge-status badge-{{ t.type }}">
+                                    {% if t.type == "depot" %}<i class="bi bi-arrow-down-circle"></i> Dépôt
+                                    {% else %}<i class="bi bi-arrow-up-circle"></i> Retrait{% endif %}
+                                </span>
+                            </td>
+                            <td class="text-end fw-semibold {% if t.type == 'depot' %}text-emerald{% else %}text-rose{% endif %}">
+                                {% if t.type == "depot" %}+{% else %}-{% endif %}{{ t.montant|floatformat:2 }} MAD
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="bi bi-inbox"></i>
+                <p>Aucune opération enregistrée</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

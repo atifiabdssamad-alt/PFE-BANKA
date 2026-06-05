@@ -1,0 +1,159 @@
+{% extends "banking/base.html" %}
+{% load banking_filters %}
+
+{% block title %}BANKA — Mes Comptes{% endblock %}
+
+{% block content %}
+<!-- ═══ Page Header ════════════════════════════════════════════ -->
+<div class="page-header d-flex flex-wrap align-items-center justify-content-between gap-3 fade-up">
+    <div>
+        <h1 class="page-title">
+            <i class="bi bi-wallet2 text-gradient"></i>
+            Mes Comptes
+        </h1>
+        <p class="page-subtitle mb-0">Bienvenue, {{ client.prenom }} {{ client.nom }}</p>
+    </div>
+    <a href="{% url 'banking:virement' %}" class="btn btn-banka">
+        <i class="bi bi-arrow-left-right"></i> Nouveau Virement
+    </a>
+</div>
+
+<!-- ═══ Summary Cards ═════════════════════════════════════════ -->
+<div class="row g-3 mb-4 stagger-grid">
+    <div class="col-sm-6 col-lg-4">
+        <div class="glass stat-card">
+            <div class="stat-icon icon-emerald"><i class="bi bi-cash-coin"></i></div>
+            <div class="stat-value" style="font-size:1.5rem;">{{ total_solde|floatformat:2 }}</div>
+            <div class="stat-label">Solde Total (MAD)</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-4">
+        <div class="glass stat-card">
+            <div class="stat-icon icon-purple"><i class="bi bi-credit-card-2-front-fill"></i></div>
+            <div class="stat-value">{{ comptes|length }}</div>
+            <div class="stat-label">Comptes</div>
+        </div>
+    </div>
+    <div class="col-sm-12 col-lg-4">
+        <div class="glass stat-card">
+            <div class="stat-icon icon-cyan"><i class="bi bi-hash"></i></div>
+            <div class="stat-value" style="font-size:1.1rem; letter-spacing:0;">{{ client.numeroClient }}</div>
+            <div class="stat-label">N° Client</div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ Accounts Table ════════════════════════════════════════ -->
+<div class="glass p-4 mb-4 fade-up">
+    <h5 class="section-title"><i class="bi bi-bank"></i> Détails des Comptes</h5>
+    {% if comptes %}
+    <div class="table-responsive">
+        <table class="table table-banka">
+            <thead>
+                <tr>
+                    <th>N° Compte</th>
+                    <th>Solde</th>
+                    <th>Statut</th>
+                    <th>Date Création</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in comptes %}
+                <tr>
+                    <td><code>{{ c.numeroCompte }}</code></td>
+                    <td class="fw-semibold" style="color: var(--bk-text);">{{ c.solde|floatformat:2 }} MAD</td>
+                    <td><span class="badge-status badge-{{ c.statut }}">{{ c.get_statut_display }}</span></td>
+                    <td>{{ c.dateCreation|date:"d/m/Y H:i" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><i class="bi bi-inbox"></i><p>Aucun compte trouvé.</p></div>
+    {% endif %}
+</div>
+
+<!-- ═══ Recent Transactions ═══════════════════════════════════ -->
+<div class="glass p-4 mb-4 fade-up">
+    <h5 class="section-title"><i class="bi bi-clock-history"></i> Transactions Récentes</h5>
+    {% if transactions %}
+    <div class="table-responsive">
+        <table class="table table-banka">
+            <thead>
+                <tr><th>Date</th><th>Compte</th><th>Type</th><th class="text-end">Montant</th></tr>
+            </thead>
+            <tbody>
+                {% for t in transactions %}
+                <tr>
+                    <td>{{ t.date|date:"d/m/Y H:i" }}</td>
+                    <td><code>{{ t.compte.numeroCompte }}</code></td>
+                    <td>
+                        <span class="badge-status badge-{{ t.type }}">
+                            {% if t.type == "depot" %}<i class="bi bi-arrow-down-circle"></i> Dépôt
+                            {% else %}<i class="bi bi-arrow-up-circle"></i> Retrait{% endif %}
+                        </span>
+                    </td>
+                    <td class="text-end fw-semibold {% if t.type == 'depot' %}text-emerald{% else %}text-rose{% endif %}">
+                        {% if t.type == "depot" %}+{% else %}-{% endif %}{{ t.montant|floatformat:2 }} MAD
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><i class="bi bi-inbox"></i><p>Aucune transaction pour le moment.</p></div>
+    {% endif %}
+</div>
+
+<!-- ═══ Virements ═════════════════════════════════════════════ -->
+<div class="row g-3 fade-up">
+    <div class="col-lg-6">
+        <div class="glass p-4 h-100">
+            <h5 class="section-title"><i class="bi bi-arrow-right-circle" style="color:var(--bk-rose);"></i> Virements Émis</h5>
+            {% if virements_emis %}
+            <div class="table-responsive">
+                <table class="table table-banka">
+                    <thead><tr><th>Date</th><th>Vers</th><th class="text-end">Montant</th></tr></thead>
+                    <tbody>
+                        {% for v in virements_emis %}
+                        <tr>
+                            <td>{{ v.date|date:"d/m/Y" }}</td>
+                            <td><code>{{ v.compteDestination.numeroCompte }}</code></td>
+                            <td class="text-end fw-semibold text-rose">-{{ v.montant|floatformat:2 }} MAD</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state"><i class="bi bi-send"></i><p>Aucun virement émis.</p></div>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="glass p-4 h-100">
+            <h5 class="section-title"><i class="bi bi-arrow-left-circle" style="color:var(--bk-emerald);"></i> Virements Reçus</h5>
+            {% if virements_recus %}
+            <div class="table-responsive">
+                <table class="table table-banka">
+                    <thead><tr><th>Date</th><th>De</th><th class="text-end">Montant</th></tr></thead>
+                    <tbody>
+                        {% for v in virements_recus %}
+                        <tr>
+                            <td>{{ v.date|date:"d/m/Y" }}</td>
+                            <td><code>{{ v.compteSource.numeroCompte }}</code></td>
+                            <td class="text-end fw-semibold text-emerald">+{{ v.montant|floatformat:2 }} MAD</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state"><i class="bi bi-download"></i><p>Aucun virement reçu.</p></div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

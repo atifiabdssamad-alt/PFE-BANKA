@@ -1,0 +1,425 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="BANKA — Connexion sécurisée E-Banking">
+    <title>BANKA — Connexion</title>
+
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: #050510;
+            color: #f0eeff;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ─── Animated Mesh Background ──────────────────────────── */
+        .bg-mesh {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .bg-mesh .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            will-change: transform;
+        }
+        .orb-1 {
+            width: 500px; height: 500px;
+            background: rgba(124, 58, 237, 0.18);
+            top: -15%; left: -8%;
+            animation: float1 20s ease-in-out infinite;
+        }
+        .orb-2 {
+            width: 400px; height: 400px;
+            background: rgba(6, 182, 212, 0.12);
+            bottom: -12%; right: -8%;
+            animation: float2 24s ease-in-out infinite;
+        }
+        .orb-3 {
+            width: 250px; height: 250px;
+            background: rgba(168, 85, 247, 0.10);
+            top: 40%; left: 55%;
+            animation: float3 18s ease-in-out infinite;
+        }
+        .orb-4 {
+            width: 180px; height: 180px;
+            background: rgba(16, 185, 129, 0.08);
+            top: 15%; right: 20%;
+            animation: float1 22s ease-in-out infinite reverse;
+        }
+
+        @keyframes float1 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(30px, -40px) scale(1.05); }
+            50% { transform: translate(-20px, 20px) scale(0.95); }
+            75% { transform: translate(15px, -15px) scale(1.02); }
+        }
+        @keyframes float2 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(-35px, 25px) scale(1.08); }
+            66% { transform: translate(25px, -30px) scale(0.93); }
+        }
+        @keyframes float3 {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(-40px, 30px); }
+        }
+
+        /* Grid pattern overlay */
+        .bg-mesh::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(124, 58, 237, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(124, 58, 237, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 20%, transparent 70%);
+            -webkit-mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 20%, transparent 70%);
+        }
+
+        /* ─── Login Container ───────────────────────────────────── */
+        .login-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 420px;
+            padding: 1rem;
+        }
+
+        /* ─── Login Card ────────────────────────────────────────── */
+        .login-card {
+            background: linear-gradient(165deg, rgba(22, 22, 58, 0.70), rgba(10, 10, 26, 0.85));
+            backdrop-filter: blur(30px) saturate(1.6);
+            -webkit-backdrop-filter: blur(30px) saturate(1.6);
+            border: 1px solid rgba(124, 58, 237, 0.12);
+            border-radius: 24px;
+            padding: 2.5rem 2rem;
+            box-shadow:
+                0 20px 60px rgba(0, 0, 0, 0.5),
+                0 0 80px rgba(124, 58, 237, 0.05),
+                inset 0 1px 0 rgba(255, 255, 255, 0.04);
+            animation: cardReveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        @keyframes cardReveal {
+            from {
+                opacity: 0;
+                transform: translateY(40px) scale(0.96);
+                filter: blur(4px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                filter: blur(0);
+            }
+        }
+
+        /* ─── Logo ──────────────────────────────────────────────── */
+        .login-logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .logo-icon-wrap {
+            width: 72px; height: 72px;
+            margin: 0 auto 1rem;
+            position: relative;
+        }
+        .logo-icon-wrap::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 22px;
+            background: linear-gradient(135deg, #7c3aed, #06b6d4);
+            opacity: 0.4;
+            filter: blur(12px);
+        }
+        .logo-icon {
+            width: 72px; height: 72px;
+            background: linear-gradient(135deg, #7c3aed, #06b6d4);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: #fff;
+            position: relative;
+        }
+        .login-logo h1 {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 1.8rem;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #a78bfa, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.15rem;
+        }
+        .login-logo p {
+            color: #6b6990;
+            font-size: 0.88rem;
+            font-weight: 400;
+        }
+
+        /* ─── Form Fields ───────────────────────────────────────── */
+        .input-group-banka {
+            position: relative;
+            margin-bottom: 1rem;
+        }
+        .input-group-banka .input-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6b6990;
+            font-size: 1.1rem;
+            z-index: 5;
+            transition: color 0.3s;
+            pointer-events: none;
+        }
+        .input-group-banka input {
+            width: 100%;
+            background: rgba(22, 22, 58, 0.5);
+            border: 1px solid rgba(124, 58, 237, 0.10);
+            color: #f0eeff;
+            border-radius: 14px;
+            padding: 0.9rem 1rem 0.9rem 2.8rem;
+            font-size: 0.95rem;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            outline: none;
+        }
+        .input-group-banka input:focus {
+            background: rgba(30, 30, 74, 0.7);
+            border-color: #7c3aed;
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.10);
+        }
+        .input-group-banka input:focus ~ .input-icon {
+            color: #a78bfa;
+        }
+        .input-group-banka input::placeholder {
+            color: #6b6990;
+        }
+
+        /* Password toggle */
+        .pwd-toggle {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #6b6990;
+            cursor: pointer;
+            z-index: 5;
+            font-size: 1.1rem;
+            transition: color 0.2s;
+            padding: 0;
+            line-height: 1;
+        }
+        .pwd-toggle:hover { color: #a78bfa; }
+
+        /* ─── Submit Button ─────────────────────────────────────── */
+        .btn-login {
+            width: 100%;
+            background: linear-gradient(135deg, #7c3aed, #9333ea);
+            border: none;
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.95rem;
+            padding: 0.9rem;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 6px 24px rgba(124, 58, 237, 0.30);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+            font-family: 'Inter', sans-serif;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-login::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.08) 50%, transparent 60%);
+            transform: translateX(-100%);
+            transition: transform 0.6s;
+        }
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 36px rgba(124, 58, 237, 0.45);
+        }
+        .btn-login:hover::before {
+            transform: translateX(100%);
+        }
+        .btn-login:active {
+            transform: translateY(0);
+        }
+
+        /* ─── Alert ─────────────────────────────────────────────── */
+        .alert {
+            border: none;
+            border-radius: 14px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .alert-danger {
+            background: rgba(244, 63, 94, 0.10);
+            color: #f43f5e;
+            border-left: 3px solid #f43f5e;
+        }
+        .alert-info {
+            background: rgba(6, 182, 212, 0.10);
+            color: #06b6d4;
+            border-left: 3px solid #06b6d4;
+        }
+        .alert-success {
+            background: rgba(16, 185, 129, 0.10);
+            color: #10b981;
+            border-left: 3px solid #10b981;
+        }
+        .btn-close { filter: invert(1) brightness(0.7); }
+
+        /* ─── Footer ────────────────────────────────────────────── */
+        .login-footer {
+            text-align: center;
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(124, 58, 237, 0.08);
+        }
+        .login-footer span {
+            font-size: 0.75rem;
+            color: #6b6990;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+        }
+        .login-footer .shield-icon {
+            color: #10b981;
+        }
+    </style>
+</head>
+<body>
+    <!-- Background mesh -->
+    <div class="bg-mesh">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+        <div class="orb orb-4"></div>
+    </div>
+
+    <div class="login-container">
+        <!-- Flash messages -->
+        {% if messages %}
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show mb-3 d-flex align-items-center" role="alert">
+                {% if message.tags == "danger" %}
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                {% elif message.tags == "success" %}
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                {% else %}
+                    <i class="bi bi-info-circle-fill me-2"></i>
+                {% endif %}
+                <span>{{ message }}</span>
+                <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="login-card">
+            <!-- Logo -->
+            <div class="login-logo">
+                <div class="logo-icon-wrap">
+                    <div class="logo-icon">
+                        <i class="bi bi-shield-lock-fill"></i>
+                    </div>
+                </div>
+                <h1>BANKA</h1>
+                <p>Portail E-Banking sécurisé</p>
+            </div>
+
+            <!-- Login Form -->
+            <form method="post" action="{% url 'banking:login' %}" id="loginForm" novalidate>
+                {% csrf_token %}
+
+                <div class="input-group-banka">
+                    <i class="bi bi-person input-icon"></i>
+                    <input type="text"
+                           id="id_username"
+                           name="username"
+                           placeholder="Nom d'utilisateur"
+                           autocomplete="username"
+                           required
+                           value="{{ form.username.value|default:'' }}">
+                </div>
+
+                <div class="input-group-banka">
+                    <i class="bi bi-lock input-icon"></i>
+                    <input type="password"
+                           id="id_password"
+                           name="password"
+                           placeholder="Mot de passe"
+                           autocomplete="current-password"
+                           required>
+                    <button type="button" class="pwd-toggle" onclick="togglePwd()" tabindex="-1"
+                            aria-label="Afficher le mot de passe">
+                        <i class="bi bi-eye" id="pwdIcon"></i>
+                    </button>
+                </div>
+
+                <button type="submit" class="btn-login">
+                    <i class="bi bi-box-arrow-in-right"></i>
+                    Se connecter
+                </button>
+            </form>
+
+            <div class="login-footer">
+                <span>
+                    <i class="bi bi-shield-fill-check shield-icon"></i>
+                    Connexion chiffrée 256-bit SSL
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function togglePwd() {
+            const inp = document.getElementById('id_password');
+            const icon = document.getElementById('pwdIcon');
+            if (inp.type === 'password') {
+                inp.type = 'text';
+                icon.classList.replace('bi-eye', 'bi-eye-slash');
+            } else {
+                inp.type = 'password';
+                icon.classList.replace('bi-eye-slash', 'bi-eye');
+            }
+        }
+    </script>
+</body>
+</html>

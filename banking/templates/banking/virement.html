@@ -1,0 +1,81 @@
+{% extends "banking/base.html" %}
+
+{% block title %}BANKA — Virement{% endblock %}
+
+{% block content %}
+<!-- ═══ Page Header ════════════════════════════════════════════ -->
+<div class="page-header fade-up">
+    <h1 class="page-title">
+        <i class="bi bi-arrow-left-right text-gradient"></i>
+        Virement
+    </h1>
+    <p class="page-subtitle">Transférer des fonds vers un autre compte bancaire</p>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6 col-xl-5">
+        <div class="glass p-4 fade-up">
+            <h5 class="section-title">
+                <i class="bi bi-send-fill"></i> Nouveau Virement
+            </h5>
+
+            <form method="post" action="{% url 'banking:virement' %}" id="virementForm" novalidate>
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label for="id_compteSource" class="form-label">Compte Source</label>
+                    {{ form.compteSource }}
+                    {% if form.compteSource.errors %}
+                    <div class="text-rose small mt-1">{{ form.compteSource.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label for="id_compteDestination" class="form-label">N° Compte Destination</label>
+                    {{ form.compteDestination }}
+                    {% if form.compteDestination.errors %}
+                    <div class="text-rose small mt-1">{{ form.compteDestination.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label for="id_montant" class="form-label">Montant (MAD)</label>
+                    {{ form.montant }}
+                    {% if form.montant.errors %}
+                    <div class="text-rose small mt-1">{{ form.montant.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-4">
+                    <label for="id_motif" class="form-label">Motif <span class="text-muted-custom">(optionnel)</span></label>
+                    {{ form.motif }}
+                </div>
+
+                <!-- Transfer indicator -->
+                <div class="d-flex align-items-center justify-content-center gap-4 py-3 mb-4"
+                     style="border-top: 1px solid rgba(124,58,237,0.08); border-bottom: 1px solid rgba(124,58,237,0.08);">
+                    <div class="text-center">
+                        <div class="stat-icon icon-rose mx-auto mb-1" style="width:44px;height:44px;font-size:1.1rem;">
+                            <i class="bi bi-wallet2"></i>
+                        </div>
+                        <small class="text-muted-custom" style="font-size:.75rem;">Source</small>
+                    </div>
+                    <div>
+                        <i class="bi bi-arrow-right fs-4 text-gradient"></i>
+                    </div>
+                    <div class="text-center">
+                        <div class="stat-icon icon-emerald mx-auto mb-1" style="width:44px;height:44px;font-size:1.1rem;">
+                            <i class="bi bi-wallet2"></i>
+                        </div>
+                        <small class="text-muted-custom" style="font-size:.75rem;">Destination</small>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-banka w-100">
+                    <i class="bi bi-send-fill"></i> Effectuer le virement
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

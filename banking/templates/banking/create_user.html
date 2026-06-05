@@ -1,0 +1,120 @@
+{% extends "banking/base.html" %}
+
+{% block title %}BANKA — Créer un Client{% endblock %}
+
+{% block content %}
+<!-- ═══ Page Header ════════════════════════════════════════════ -->
+<div class="page-header fade-up">
+    <h1 class="page-title">
+        <i class="bi bi-person-plus-fill text-gradient"></i>
+        Nouveau Client
+    </h1>
+    <p class="page-subtitle">Créer un nouveau client avec un compte bancaire initial</p>
+</div>
+
+<div class="row g-4">
+    <!-- ═══ Creation Form ═════════════════════════════════════ -->
+    <div class="col-lg-5">
+        <div class="glass p-4 fade-up">
+            <h5 class="section-title">
+                <i class="bi bi-person-vcard-fill"></i> Informations du Client
+            </h5>
+
+            <form method="post" action="{% url 'banking:create_client' %}" id="createClientForm" novalidate>
+                {% csrf_token %}
+
+                <div class="row g-3">
+                    <div class="col-6">
+                        <label for="id_prenom" class="form-label">Prénom</label>
+                        {{ form.prenom }}
+                        {% if form.prenom.errors %}
+                        <div class="text-rose small mt-1">{{ form.prenom.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-6">
+                        <label for="id_nom" class="form-label">Nom</label>
+                        {{ form.nom }}
+                        {% if form.nom.errors %}
+                        <div class="text-rose small mt-1">{{ form.nom.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="mb-3 mt-3">
+                    <label for="id_email" class="form-label">Email</label>
+                    {{ form.email }}
+                    {% if form.email.errors %}
+                    <div class="text-rose small mt-1">{{ form.email.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label for="id_username" class="form-label">Nom d'utilisateur</label>
+                    {{ form.username }}
+                    {% if form.username.errors %}
+                    <div class="text-rose small mt-1">{{ form.username.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label for="id_password" class="form-label">Mot de passe</label>
+                    {{ form.password }}
+                    {% if form.password.errors %}
+                    <div class="text-rose small mt-1">{{ form.password.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-4">
+                    <label for="id_solde_initial" class="form-label">Solde Initial (MAD)</label>
+                    {{ form.solde_initial }}
+                    {% if form.solde_initial.errors %}
+                    <div class="text-rose small mt-1">{{ form.solde_initial.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="btn btn-banka w-100">
+                    <i class="bi bi-person-check-fill"></i> Créer le client
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ═══ Recent Clients ════════════════════════════════════ -->
+    <div class="col-lg-7">
+        <div class="glass p-4 fade-up" style="animation-delay:.1s;">
+            <h5 class="section-title">
+                <i class="bi bi-people-fill"></i> Clients Récents
+            </h5>
+            {% if clients %}
+            <div class="table-responsive">
+                <table class="table table-banka">
+                    <thead>
+                        <tr>
+                            <th>N° Client</th>
+                            <th>Nom Complet</th>
+                            <th>Email</th>
+                            <th>Utilisateur</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in clients %}
+                        <tr>
+                            <td><code>{{ c.numeroClient }}</code></td>
+                            <td class="fw-medium" style="color: var(--bk-text);">{{ c.prenom }} {{ c.nom }}</td>
+                            <td>{{ c.email }}</td>
+                            <td><code>{{ c.user.username }}</code></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="bi bi-person-x"></i>
+                <p>Aucun client enregistré</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

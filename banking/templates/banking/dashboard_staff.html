@@ -1,0 +1,244 @@
+{% extends "banking/base.html" %}
+{% load banking_filters %}
+
+{% block title %}BANKA — Tableau de bord Staff{% endblock %}
+
+{% block extra_css %}
+<style>
+    .chart-card {
+        padding: 1.5rem;
+    }
+    .chart-container {
+        position: relative;
+        height: 300px;
+        width: 100%;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- ═══ Page Header ════════════════════════════════════════════ -->
+<div class="page-header d-flex flex-wrap align-items-center justify-content-between gap-3 fade-up">
+    <div>
+        <h1 class="page-title">
+            <i class="bi bi-grid-1x2-fill text-gradient"></i>
+            Tableau de Bord
+        </h1>
+        <p class="page-subtitle mb-0">Vue d'ensemble de l'activité bancaire</p>
+    </div>
+    <a href="{% url 'banking:create_client' %}" class="btn btn-banka">
+        <i class="bi bi-person-plus-fill"></i> Nouveau Client
+    </a>
+</div>
+
+<!-- ═══ Stat Cards Row 1 ══════════════════════════════════════ -->
+<div class="row g-3 mb-3 stagger-grid">
+    <div class="col-6 col-lg-3">
+        <div class="glass stat-card">
+            <div class="stat-icon icon-purple"><i class="bi bi-people-fill"></i></div>
+            <div class="stat-value">{{ total_clients }}</div>
+            <div class="stat-label">Clients</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="glass stat-card">
+            <div class="stat-icon icon-cyan"><i class="bi bi-wallet-fill"></i></div>
+            <div class="stat-value">{{ total_comptes }}</div>
+            <div class="stat-label">Comptes Actifs</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="glass stat-card">
+            <div class="stat-icon icon-emerald"><i class="bi bi-cash-coin"></i></div>
+            <div class="stat-value" style="font-size:1.45rem;">{{ total_fonds|floatformat:2 }}</div>
+            <div class="stat-label">Fonds Gérés (MAD)</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="glass stat-card">
+            <div class="stat-icon icon-amber"><i class="bi bi-person-badge-fill"></i></div>
+            <div class="stat-value">{{ total_employes }}</div>
+            <div class="stat-label">Employés</div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ Stat Cards Row 2 ══════════════════════════════════════ -->
+<div class="row g-3 mb-4 stagger-grid">
+    <div class="col-6">
+        <div class="glass stat-card">
+            <div class="stat-icon icon-sky"><i class="bi bi-arrow-down-up"></i></div>
+            <div class="stat-value">{{ total_transactions }}</div>
+            <div class="stat-label">Transactions</div>
+        </div>
+    </div>
+    <div class="col-6">
+        <div class="glass stat-card">
+            <div class="stat-icon icon-rose"><i class="bi bi-arrow-left-right"></i></div>
+            <div class="stat-value">{{ total_virements }}</div>
+            <div class="stat-label">Virements</div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ Charts ════════════════════════════════════════════════ -->
+<div class="row g-3 fade-up">
+    <div class="col-lg-7">
+        <div class="glass chart-card">
+            <h5 class="section-title">
+                <i class="bi bi-bar-chart-fill"></i>
+                Top 10 — Soldes des Comptes
+            </h5>
+            <div class="chart-container">
+                <canvas id="chartBar"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="glass chart-card">
+            <h5 class="section-title">
+                <i class="bi bi-pie-chart-fill"></i>
+                Distribution par Statut
+            </h5>
+            <div class="chart-container">
+                <canvas id="chartPie"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+    /* ── Chart.js Global Config ─────────────────────────────── */
+    Chart.defaults.color = '#6b6990';
+    Chart.defaults.borderColor = 'rgba(124,58,237,0.06)';
+    Chart.defaults.font.family = "'Inter', 'Outfit', system-ui, sans-serif";
+    Chart.defaults.font.size = 12;
+
+    /* ── Bar Chart ──────────────────────────────────────────── */
+    const barCtx = document.getElementById('chartBar').getContext('2d');
+
+    const barGradient = barCtx.createLinearGradient(0, 0, 0, 300);
+    barGradient.addColorStop(0, 'rgba(124, 58, 237, 0.6)');
+    barGradient.addColorStop(1, 'rgba(6, 182, 212, 0.15)');
+
+    const barHoverGradient = barCtx.createLinearGradient(0, 0, 0, 300);
+    barHoverGradient.addColorStop(0, 'rgba(139, 92, 246, 0.85)');
+    barHoverGradient.addColorStop(1, 'rgba(6, 182, 212, 0.35)');
+
+    new Chart(barCtx, {
+        type: 'bar',
+        data: {
+            labels: {{ chart_labels|safe }},
+            datasets: [{
+                label: 'Solde (MAD)',
+                data: {{ chart_data|safe }},
+                backgroundColor: barGradient,
+                hoverBackgroundColor: barHoverGradient,
+                borderColor: 'rgba(124, 58, 237, 0.5)',
+                borderWidth: 1,
+                borderRadius: 8,
+                borderSkipped: false,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: 'rgba(10, 10, 26, 0.95)',
+                    titleColor: '#f0eeff',
+                    bodyColor: '#a5a3c0',
+                    borderColor: 'rgba(124,58,237,0.2)',
+                    borderWidth: 1,
+                    cornerRadius: 10,
+                    padding: 14,
+                    titleFont: { weight: '600', size: 13 },
+                    bodyFont: { size: 12 },
+                    callbacks: {
+                        label: ctx => `${ctx.parsed.y.toLocaleString('fr-FR')} MAD`
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(124,58,237,0.04)', drawBorder: false },
+                    ticks: {
+                        callback: v => v.toLocaleString('fr-FR'),
+                        padding: 8,
+                    },
+                    border: { display: false }
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: {
+                        maxRotation: 40,
+                        minRotation: 25,
+                        font: { size: 10 },
+                        padding: 4,
+                    },
+                    border: { display: false }
+                }
+            }
+        }
+    });
+
+    /* ── Doughnut Chart ─────────────────────────────────────── */
+    const pieCtx = document.getElementById('chartPie').getContext('2d');
+
+    const statusMap = {
+        'Actif':   '#10b981',
+        'Bloqué':  '#f59e0b',
+        'Bloque':  '#f59e0b',
+        'Clôturé': '#f43f5e',
+        'Cloture': '#f43f5e',
+    };
+    const pieLabels = {{ statut_labels|safe }};
+    const pieColors = pieLabels.map(l => statusMap[l] || '#7c3aed');
+
+    new Chart(pieCtx, {
+        type: 'doughnut',
+        data: {
+            labels: pieLabels,
+            datasets: [{
+                data: {{ statut_data|safe }},
+                backgroundColor: pieColors,
+                borderColor: '#0a0a1a',
+                borderWidth: 4,
+                hoverOffset: 12,
+                spacing: 2,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '68%',
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 20,
+                        usePointStyle: true,
+                        pointStyleWidth: 10,
+                        font: { size: 12, weight: '500' },
+                        color: '#a5a3c0',
+                    }
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(10, 10, 26, 0.95)',
+                    titleColor: '#f0eeff',
+                    bodyColor: '#a5a3c0',
+                    borderColor: 'rgba(124,58,237,0.2)',
+                    borderWidth: 1,
+                    cornerRadius: 10,
+                    padding: 14,
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}
